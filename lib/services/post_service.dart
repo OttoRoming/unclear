@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:latlong2/latlong.dart';
 
 class Post {
   final String id;
   final String message;
   final String drink;
+  final LatLng? location;
   final bool likedByMe;
   final int likeCount;
 
@@ -11,6 +13,7 @@ class Post {
     required this.id,
     required this.message,
     required this.drink,
+    this.location,
     this.likedByMe = false,
     this.likeCount = 0,
   });
@@ -28,8 +31,17 @@ class PostService {
   CollectionReference<Map<String, dynamic>> get _likes =>
       _firestore.collection('likes');
 
-  Future<void> createPost({required String message, required String drink}) {
-    return _posts.add({'message': message.trim(), 'drink': drink.trim()});
+  Future<void> createPost({
+    required String message,
+    required String drink,
+    LatLng? location,
+  }) {
+    return _posts.add({
+      'message': message.trim(),
+      'drink': drink.trim(),
+      'lat': location?.latitude,
+      'lon': location?.longitude,
+    });
   }
 
   Future<void> setLiked({
@@ -60,6 +72,7 @@ class PostService {
               id: post.id,
               message: post.message,
               drink: post.drink,
+              location: post.location,
               likedByMe: likedByMe.contains(post.id),
               likeCount: likeCounts[post.id] ?? 0,
             ),
@@ -68,10 +81,17 @@ class PostService {
 
       final postsSub = _posts.snapshots().listen((snapshot) {
         posts = snapshot.docs.map((doc) {
+          final data = doc.data();
+          final lat = data['lat'];
+          final lon = data['lon'];
+
           return Post(
             id: doc.id,
-            message: doc.data()['message'] ?? '',
-            drink: doc.data()['drink'] ?? '',
+            message: data['message'] ?? '',
+            drink: data['drink'] ?? '',
+            location: lat is num && lon is num
+                ? LatLng(lat.toDouble(), lon.toDouble())
+                : null,
           );
         }).toList();
         emit();

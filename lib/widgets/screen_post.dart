@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:unclear/widgets/marker_map.dart';
 import "../services/post_service.dart";
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 class ScreenPost extends StatefulWidget {
   const ScreenPost({super.key, required this.goToExplore});
@@ -16,7 +19,8 @@ class _ScreenPostState extends State<ScreenPost> {
 
   final _postFormKey = GlobalKey<FormState>();
 
-  var _sharePosition = false;
+  LatLng? _position;
+
   final _messageController = TextEditingController();
   final _drinkController = TextEditingController();
 
@@ -36,27 +40,58 @@ class _ScreenPostState extends State<ScreenPost> {
     return null;
   }
 
-  Future<String?> _geoError() async {
+  // https://pub.dev/packages/geolocator
+  Future<Position> _determinePosition() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Location services are disabled.');
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Location permissions are denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error(
+        'Location permissions are permanently denied, we cannot request permissions.',
+      );
+    }
+
+    return await Geolocator.getCurrentPosition();
+  }
+
+  void _changeSharePosition(bool value) async {
+    if (!value) {
+      setState(() {
+        _position = null;
+      });
+      return;
+    }
+
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        return 'Turn on location services to create a post.';
+      final pos = await _determinePosition();
+      setState(() {
+        _position = LatLng(pos.latitude, pos.longitude);
+      });
+    } catch (e) {
+      setState(() {
+        _position = null;
+      });
+
+      if (!mounted) {
+        return;
       }
 
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-
-      if (permission == LocationPermission.denied) {
-        return 'Location permission is required to create a post.';
-      }
-      if (permission == LocationPermission.deniedForever) {
-        return 'Location permission is disabled. Enable it in settings.';
-      }
-
-      return null;
-    } on Exception {
-      return 'Could not access location services.';
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -65,22 +100,10 @@ class _ScreenPostState extends State<ScreenPost> {
       return;
     }
 
-    if (_sharePosition) {
-      final geoError = await _geoError();
-      if (geoError != null) {
-        if (!mounted) {
-          return;
-        }
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(geoError)));
-        return;
-      }
-    }
-
     await _postService.createPost(
       message: _messageController.text.trim(),
       drink: _drinkController.text.trim(),
+      location: _position,
     );
 
     if (!mounted) {
@@ -129,12 +152,14 @@ class _ScreenPostState extends State<ScreenPost> {
                   const SizedBox(height: 24),
                   SwitchListTile(
                     title: const Text("Share position"),
-                    value: _sharePosition,
-                    onChanged: (v) {
-                      setState(() {
-                        _sharePosition = v;
-                      });
-                    },
+                    value: _position != null,
+                    onChanged: _changeSharePosition,
+                  ),
+                  SizedBox(
+                    height: 240,
+                    child: _position == null
+                        ? Icon(Icons.gps_off_outlined)
+                        : MarkerMap(position: _position!),
                   ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
