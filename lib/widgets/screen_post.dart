@@ -3,11 +3,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:unclear/widgets/marker_map.dart';
 import "../services/post_service.dart";
 import 'package:latlong2/latlong.dart';
+import 'package:go_router/go_router.dart';
 
 class ScreenPost extends StatefulWidget {
-  const ScreenPost({super.key, required this.goToExplore});
-
-  final VoidCallback goToExplore;
+  const ScreenPost({super.key});
 
   @override
   State<ScreenPost> createState() => _ScreenPostState();
@@ -111,7 +110,7 @@ class _ScreenPostState extends State<ScreenPost> {
 
     _messageController.clear();
     _drinkController.clear();
-    widget.goToExplore();
+    context.go("/home/explore");
     // await _loadPosts();
   }
 

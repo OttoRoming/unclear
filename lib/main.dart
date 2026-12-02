@@ -1,26 +1,140 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:unclear/screens/auth_page.dart';
+import 'package:unclear/widgets/app_bar.dart';
+import 'package:unclear/widgets/navigation_bar.dart';
+import 'package:unclear/widgets/screen_explore.dart';
+import 'package:unclear/widgets/screen_friends.dart';
+import 'package:unclear/widgets/screen_layout.dart';
+import 'package:unclear/widgets/screen_post.dart';
 
 import 'firebase_options.dart';
-import 'screens/auth_gate.dart';
 import 'services/auth_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(MyApp(authService: AuthService()));
+  runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.authService});
+/// Rebuilds the router (and therefore re-runs its redirect) whenever the
+/// Firebase auth state changes.
+class _AuthStateListenable extends ChangeNotifier {
+  _AuthStateListenable(Stream<Object?> stream) {
+    _subscription = stream.listen((_) => notifyListeners());
+  }
 
-  final AuthService authService;
+  late final StreamSubscription<Object?> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AuthService _authService = AuthService();
+  late final _AuthStateListenable _authStateListenable = _AuthStateListenable(
+    _authService.authStateChanges,
+  );
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await _authService.signOut();
+    } on FirebaseAuthException catch (exception) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(authErrorMessage(exception))));
+      }
+    }
+  }
+
+  late final GoRouter _router = GoRouter(
+    initialLocation: '/',
+    refreshListenable: _authStateListenable,
+    redirect: (context, state) {
+      final loggedIn = _authService.currentUser != null;
+      final onAuthPage = state.matchedLocation == '/auth';
+
+      if (!loggedIn) {
+        return onAuthPage ? null : '/auth';
+      }
+      if (onAuthPage) {
+        return '/home/explore';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', redirect: (context, state) => '/home/explore'),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthPage()),
+      ShellRoute(
+        builder: (context, state, child) {
+          final index = switch (state.matchedLocation) {
+            '/home/post' => 1,
+            '/home/friends' => 2,
+            _ => 0,
+          };
+
+          return Scaffold(
+            appBar: UnclearAppBar(onSignOut: () => _signOut(context)),
+            body: ScreenLayout(maxWidth: index == 0 ? 520 : 420, child: child),
+            bottomNavigationBar: UnclearNavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: (value) {
+                context.go(switch (value) {
+                  1 => '/home/post',
+                  2 => '/home/friends',
+                  _ => '/home/explore',
+                });
+              },
+            ),
+          );
+        },
+        routes: [
+          GoRoute(
+            path: '/home/explore',
+            builder: (context, state) => ScreenExplore(),
+          ),
+          GoRoute(
+            path: '/home/post',
+            builder: (context, state) => ScreenPost(),
+          ),
+          GoRoute(
+            path: '/home/friends',
+            builder: (context, state) => ScreenFriends(),
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) =>
+        const Scaffold(body: Center(child: Text('Page not found'))),
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _authStateListenable.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Brightness.dark;
+    const brightness = Brightness.dark;
 
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Unclear',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -35,7 +149,7 @@ class MyApp extends StatelessWidget {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
       ),
-      home: AuthGate(authService: authService),
+      routerConfig: _router,
     );
   }
 }

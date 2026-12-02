@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key, required this.authService});
-
-  final AuthService authService;
+  const AuthPage({super.key});
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -18,6 +16,8 @@ class _AuthPageState extends State<AuthPage> {
     r'''^(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])$''',
     caseSensitive: false,
   );
+
+  final _authService = AuthService();
 
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -53,18 +53,18 @@ class _AuthPageState extends State<AuthPage> {
 
     try {
       if (_isLogin) {
-        await widget.authService.signIn(
+        await _authService.signIn(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
       } else {
-        await widget.authService.signUp(
+        await _authService.signUp(
           username: _usernameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
       }
-      // AuthGate listens to authStateChanges and swaps the screen on success.
+      // The router's redirect sends us to /home once Firebase reports the user.
     } on FirebaseAuthException catch (exception) {
       if (mounted) {
         setState(() => _error = authErrorMessage(exception));
@@ -93,7 +93,7 @@ class _AuthPageState extends State<AuthPage> {
     });
 
     try {
-      await widget.authService.sendPasswordResetEmail(email);
+      await _authService.sendPasswordResetEmail(email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Password reset email sent to $email.')),
