@@ -24,44 +24,29 @@ class _ScreenFriendsState extends State<ScreenFriends> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Search username',
-                  ),
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _searchUsers(),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _searchUsers,
-                  icon: const Icon(Icons.search),
-                  label: const Text('Search'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                for (final user in _userResults)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(user.username),
-                  ),
-              ],
-            ),
-          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _searchController,
+          decoration: const InputDecoration(labelText: 'Search username'),
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) => _searchUsers(),
         ),
-      ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: _searchUsers,
+          icon: const Icon(Icons.search),
+          label: const Text('Search'),
+        ),
+        const SizedBox(height: 24),
+        for (final user in _userResults)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(user.username),
+          ),
+      ],
     );
   }
 }

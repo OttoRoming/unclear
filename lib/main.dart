@@ -31,6 +31,9 @@ class MyApp extends StatelessWidget {
         inputDecorationTheme: const InputDecorationThemeData(
           border: OutlineInputBorder(),
         ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        ),
       ),
       home: AuthGate(authService: authService),
     );

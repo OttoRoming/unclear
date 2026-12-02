@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../widgets/app_bar.dart';
 import '../widgets/navigation_bar.dart';
 import '../widgets/screen_explore.dart';
+import '../widgets/screen_layout.dart';
 import '../widgets/screen_post.dart';
 
 class HomePage extends StatefulWidget {
@@ -39,26 +40,25 @@ class _HomePageState extends State<HomePage> {
       builder: (context, snapshot) {
         return Scaffold(
           appBar: UnclearAppBar(onSignOut: () => _signOut(context)),
-          body: _currentPageIndex == 0
-              ? ScreenExplore()
-              : _currentPageIndex == 1
-              ? ScreenPost(
-                  goToExplore: () {
-                    setState(() {
-                      _currentPageIndex = 0;
-                    });
-                  },
-                )
-              : _currentPageIndex == 2
-              ? ScreenFriends()
-              : const Placeholder(),
+          body: ScreenLayout(
+            maxWidth: _currentPageIndex == 0 ? 520 : 420,
+            child: switch (_currentPageIndex) {
+              0 => ScreenExplore(),
+              1 => ScreenPost(
+                goToExplore: () {
+                  setState(() {
+                    _currentPageIndex = 0;
+                  });
+                },
+              ),
+              2 => ScreenFriends(),
+              _ => Placeholder(),
+            },
+          ),
           bottomNavigationBar: UnclearNavigationBar(
             selectedIndex: _currentPageIndex,
             onDestinationSelected: (index) {
               setState(() => _currentPageIndex = index);
-              if (index == 0) {
-                // _loadPosts();
-              }
             },
           ),
         );

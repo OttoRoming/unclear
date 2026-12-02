@@ -117,63 +117,50 @@ class _ScreenPostState extends State<ScreenPost> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Form(
-              key: _postFormKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextFormField(
-                    controller: _messageController,
-                    decoration: const InputDecoration(
-                      labelText: 'Message',
-                      alignLabelWithHint: true,
-                    ),
-                    minLines: 3,
-                    maxLines: 5,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: _validateMessage,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _drinkController,
-                    decoration: const InputDecoration(labelText: 'Drink'),
-                    textInputAction: TextInputAction.done,
-                    validator: _validateDrink,
-                    onFieldSubmitted: (_) => _onPostPressed(),
-                  ),
-                  const SizedBox(height: 24),
-                  SwitchListTile(
-                    title: const Text("Share position"),
-                    value: _position != null,
-                    onChanged: _changeSharePosition,
-                  ),
-                  SizedBox(
-                    height: 240,
-                    child: _position == null
-                        ? Icon(Icons.gps_off_outlined)
-                        : MarkerMap(position: _position!),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: _onPostPressed,
-                    icon: const Icon(Icons.send),
-                    label: const Text('Post'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                  ),
-                ],
-              ),
+    return Form(
+      key: _postFormKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _messageController,
+            decoration: const InputDecoration(
+              labelText: 'Message',
+              alignLabelWithHint: true,
             ),
+            minLines: 3,
+            maxLines: 5,
+            textCapitalization: TextCapitalization.sentences,
+            validator: _validateMessage,
           ),
-        ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _drinkController,
+            decoration: const InputDecoration(labelText: 'Drink'),
+            textInputAction: TextInputAction.done,
+            validator: _validateDrink,
+            onFieldSubmitted: (_) => _onPostPressed(),
+          ),
+          const SizedBox(height: 24),
+          SwitchListTile(
+            title: const Text("Share position"),
+            value: _position != null,
+            onChanged: _changeSharePosition,
+          ),
+          SizedBox(
+            height: 240,
+            child: _position == null
+                ? Icon(Icons.gps_off_outlined)
+                : MarkerMap(position: _position!),
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: _onPostPressed,
+            icon: const Icon(Icons.send),
+            label: const Text('Post'),
+          ),
+        ],
       ),
     );
   }

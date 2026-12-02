@@ -310,9 +310,6 @@ class _AuthPageState extends State<AuthPage> {
                     ],
                     FilledButton(
                       onPressed: _loading ? null : _submit,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                      ),
                       child: _loading
                           ? const SizedBox(
                               width: 20,
