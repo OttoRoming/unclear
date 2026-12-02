@@ -18,10 +18,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Brightness.dark;
+
     return MaterialApp(
       title: 'Unclear',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+          brightness: brightness,
+        ),
+        brightness: brightness,
         inputDecorationTheme: const InputDecorationThemeData(
           border: OutlineInputBorder(),
         ),
