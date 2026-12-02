@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import "./feed.dart";
+import 'package:unclear/widgets/feed.dart';
 
-class ScreenExplore extends StatelessWidget {
-  const ScreenExplore({super.key});
+class ExploreScreen extends StatelessWidget {
+  const ExploreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -4,13 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:unclear/screens/auth_page.dart';
+import 'package:unclear/screens/auth_screen.dart';
+import 'package:unclear/screens/home/explore_screen.dart';
+import 'package:unclear/screens/home/friends_screen.dart';
+import 'package:unclear/screens/home/post_screen.dart';
 import 'package:unclear/widgets/app_bar.dart';
 import 'package:unclear/widgets/navigation_bar.dart';
-import 'package:unclear/widgets/screen_explore.dart';
-import 'package:unclear/widgets/screen_friends.dart';
 import 'package:unclear/widgets/screen_layout.dart';
-import 'package:unclear/widgets/screen_post.dart';
 
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
@@ -70,16 +70,22 @@ class _MyAppState extends State<MyApp> {
       final onAuthPage = state.matchedLocation == '/auth';
 
       if (!loggedIn) {
-        return onAuthPage ? null : '/auth';
+        if (onAuthPage) {
+          return null;
+        } else {
+          return "/auth";
+        }
       }
+
       if (onAuthPage) {
         return '/home/explore';
       }
+
       return null;
     },
     routes: [
       GoRoute(path: '/', redirect: (context, state) => '/home/explore'),
-      GoRoute(path: '/auth', builder: (context, state) => const AuthPage()),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       ShellRoute(
         builder: (context, state, child) {
           final index = switch (state.matchedLocation) {
@@ -106,15 +112,15 @@ class _MyAppState extends State<MyApp> {
         routes: [
           GoRoute(
             path: '/home/explore',
-            builder: (context, state) => ScreenExplore(),
+            builder: (context, state) => ExploreScreen(),
           ),
           GoRoute(
             path: '/home/post',
-            builder: (context, state) => ScreenPost(),
+            builder: (context, state) => PostScreen(),
           ),
           GoRoute(
             path: '/home/friends',
-            builder: (context, state) => ScreenFriends(),
+            builder: (context, state) => FriendsScreen(),
           ),
         ],
       ),

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:unclear/services/post_service.dart';
 import 'package:unclear/widgets/marker_map.dart';
-import "../services/post_service.dart";
 import 'package:latlong2/latlong.dart';
 import 'package:go_router/go_router.dart';
 
-class ScreenPost extends StatefulWidget {
-  const ScreenPost({super.key});
+class PostScreen extends StatefulWidget {
+  const PostScreen({super.key});
 
   @override
-  State<ScreenPost> createState() => _ScreenPostState();
+  State<PostScreen> createState() => _PostScreenState();
 }
 
-class _ScreenPostState extends State<ScreenPost> {
+class _PostScreenState extends State<PostScreen> {
   final _postService = PostService();
 
   final _postFormKey = GlobalKey<FormState>();
