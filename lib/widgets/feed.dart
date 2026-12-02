@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:unclear/widgets/marker_map.dart';
 import '../services/auth_service.dart';
 import '../services/post_service.dart';
 
@@ -62,7 +63,19 @@ class _FeedState extends State<Feed> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
-                    Expanded(child: Text('${post.message} - ${post.drink}')),
+                    Expanded(
+                      child: post.location == null
+                          ? Text('${post.message} - ${post.drink}')
+                          : ExpansionTile(
+                              title: Text('${post.message} - ${post.drink}'),
+                              children: [
+                                SizedBox(
+                                  height: 240,
+                                  child: MarkerMap(position: post.location!),
+                                ),
+                              ],
+                            ),
+                    ),
                     IconButton(
                       tooltip: post.likedByMe ? 'Unlike' : 'Like',
                       color: post.likedByMe ? theme.colorScheme.error : null,

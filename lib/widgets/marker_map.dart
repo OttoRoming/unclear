@@ -24,9 +24,13 @@ class MarkerMap extends StatelessWidget {
           markers: [
             Marker(
               point: position,
+              alignment: Alignment.topCenter,
+              width: 48,
+              height: 48,
               child: Icon(
                 Icons.location_pin,
                 color: theme.colorScheme.onSecondary,
+                size: 48,
               ),
             ),
           ],
