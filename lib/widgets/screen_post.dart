@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:unclear/widgets/marker_map.dart';
 import "../services/post_service.dart";
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class ScreenPost extends StatefulWidget {

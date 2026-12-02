@@ -3,9 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class MarkerMap extends StatelessWidget {
-  MarkerMap({super.key, required this.position});
-
-  LatLng position;
+  const MarkerMap({super.key, required this.position});
+  final LatLng position;
 
   @override
   // https://docs.fleaflet.dev/
