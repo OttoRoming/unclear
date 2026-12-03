@@ -22,6 +22,7 @@ class UnclearNavigationBar extends StatelessWidget {
           icon: Icon(Icons.person_outline),
           label: 'Friends',
         ),
+        NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
       ],
     );
   }

@@ -8,9 +8,10 @@ import 'package:unclear/screens/auth_screen.dart';
 import 'package:unclear/screens/home/explore_screen.dart';
 import 'package:unclear/screens/home/friends_screen.dart';
 import 'package:unclear/screens/home/post_screen.dart';
+import 'package:unclear/screens/home/settings_screen.dart';
 import 'package:unclear/widgets/app_bar.dart';
 import 'package:unclear/widgets/navigation_bar.dart';
-import 'package:unclear/widgets/screen_layout.dart';
+import 'package:unclear/screens/home/layout.dart';
 
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
@@ -96,13 +97,14 @@ class _MyAppState extends State<MyApp> {
 
           return Scaffold(
             appBar: UnclearAppBar(onSignOut: () => _signOut(context)),
-            body: ScreenLayout(maxWidth: index == 0 ? 520 : 420, child: child),
+            body: HomeLayout(maxWidth: index == 0 ? 520 : 420, child: child),
             bottomNavigationBar: UnclearNavigationBar(
               selectedIndex: index,
               onDestinationSelected: (value) {
                 context.go(switch (value) {
                   1 => '/home/post',
                   2 => '/home/friends',
+                  3 => '/home/settings',
                   _ => '/home/explore',
                 });
               },
@@ -121,6 +123,10 @@ class _MyAppState extends State<MyApp> {
           GoRoute(
             path: '/home/friends',
             builder: (context, state) => FriendsScreen(),
+          ),
+          GoRoute(
+            path: '/home/settings',
+            builder: (context, state) => SettingsScreen(),
           ),
         ],
       ),

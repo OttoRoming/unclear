@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Shared layout for the scrollable content of a screen.
-class ScreenLayout extends StatelessWidget {
-  const ScreenLayout({super.key, required this.child, this.maxWidth = 420});
+class HomeLayout extends StatelessWidget {
+  const HomeLayout({super.key, required this.child, this.maxWidth = 420});
 
   final Widget child;
   final double maxWidth;
