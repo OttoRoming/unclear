@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 
 class Settings {
+  final bool darkMode;
   final bool highContrast;
   final bool largeText;
 
-  Settings({required this.highContrast, required this.largeText});
+  Settings({
+    required this.darkMode,
+    required this.highContrast,
+    required this.largeText,
+  });
+
+  // https://medium.com/@rk0936626/copywith-method-in-dart-flutter-14f7829af2b3
+  Settings copyWith({bool? darkMode, bool? highContrast, bool? largeText}) {
+    return Settings(
+      darkMode: darkMode ?? this.darkMode,
+      highContrast: highContrast ?? this.highContrast,
+      largeText: largeText ?? this.largeText,
+    );
+  }
 }
 
 class SettingsScreen extends StatelessWidget {
@@ -29,21 +43,27 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('High contrast'),
-                  value: current.highContrast,
-                  onChanged: (value) => settings.value = Settings(
-                    highContrast: value,
-                    largeText: current.largeText,
-                  ),
+                  secondary: const Icon(Icons.dark_mode),
+                  title: const Text('Dark mode'),
+                  value: current.darkMode,
+                  onChanged: (value) =>
+                      settings.value = settings.value.copyWith(darkMode: value),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.contrast),
+                  title: const Text('High contrast'),
+                  value: current.highContrast,
+                  onChanged: (value) => settings.value = settings.value
+                      .copyWith(highContrast: value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.text_increase),
                   title: const Text('Large text'),
                   value: current.largeText,
-                  onChanged: (value) => settings.value = Settings(
-                    highContrast: current.highContrast,
-                    largeText: value,
-                  ),
+                  onChanged: (value) => settings.value = settings.value
+                      .copyWith(largeText: value),
                 ),
               ],
             );

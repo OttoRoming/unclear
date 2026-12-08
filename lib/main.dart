@@ -52,7 +52,7 @@ class _MyAppState extends State<MyApp> {
     _authService.authStateChanges,
   );
   final ValueNotifier<Settings> _settings = ValueNotifier(
-    Settings(highContrast: false, largeText: false),
+    Settings(highContrast: false, largeText: false, darkMode: true),
   );
 
   @override
@@ -172,7 +172,9 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    const brightness = Brightness.dark;
+    final brightness = _settings.value.darkMode
+        ? Brightness.dark
+        : Brightness.light;
     final fontScaling = _settings.value.largeText ? 1.5 : 1.0;
 
     return MaterialApp.router(
