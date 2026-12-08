@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:unclear/widgets/marker_map.dart';
-import '../services/auth_service.dart';
-import '../services/post_service.dart';
+import '/services/auth_service.dart';
+import '/services/post_service.dart';
+import '/widgets/marker_map.dart';
 
 class Feed extends StatefulWidget {
   const Feed({super.key});
@@ -55,27 +55,22 @@ class _FeedState extends State<Feed> {
 
         final theme = Theme.of(context);
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final post in posts)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
+        return ListView.separated(
+          // https://stackoverflow.com/questions/57893006/is-it-impossible-to-have-listview-inside-singlechildscrollview
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, i) {
+            final post = posts[i];
+
+            return Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                title: Text(post.message),
+                initiallyExpanded: true,
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: post.location == null
-                          ? Text('${post.message} - ${post.drink}')
-                          : ExpansionTile(
-                              title: Text('${post.message} - ${post.drink}'),
-                              children: [
-                                SizedBox(
-                                  height: 240,
-                                  child: MarkerMap(position: post.location!),
-                                ),
-                              ],
-                            ),
-                    ),
                     IconButton(
                       tooltip: post.likedByMe ? 'Unlike' : 'Like',
                       color: post.likedByMe ? theme.colorScheme.error : null,
@@ -87,8 +82,30 @@ class _FeedState extends State<Feed> {
                     Text('${post.likeCount}'),
                   ],
                 ),
+                children: [
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Text(
+                        'Drink',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      Text(post.drink),
+                    ],
+                  ),
+                  if (post.location != null)
+                    SizedBox(
+                      height: 240,
+                      child: MarkerMap(position: post.location!),
+                    ),
+                ],
               ),
-          ],
+            );
+          },
+          separatorBuilder: (_, _) => Divider(),
+          itemCount: posts.length,
         );
       },
     );
