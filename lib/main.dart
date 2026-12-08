@@ -185,6 +185,7 @@ class _MyAppState extends State<MyApp> {
           titleMedium: GoogleFonts.redHatDisplay(fontSize: 16 * fontScaling),
           titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
 
+          bodyLarge: GoogleFonts.mirandaSans(fontSize: 16 * fontScaling),
           bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
           bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
 
