@@ -10,7 +10,7 @@ import 'package:unclear/screens/home/friends_screen.dart';
 import 'package:unclear/screens/home/post_screen.dart';
 import 'package:unclear/screens/home/settings_screen.dart';
 import 'package:unclear/widgets/app_bar.dart';
-import 'package:unclear/widgets/navigation_bar.dart';
+import 'package:unclear/widgets/navigation.dart';
 import 'package:unclear/screens/home/layout.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -108,20 +108,33 @@ class _MyAppState extends State<MyApp> {
             _ => 0,
           };
 
+          final verticalDisplay = UnclearNavigation.isVertical(context);
+          final content = HomeLayout(child: child);
+          final navigation = UnclearNavigation(
+            selectedIndex: index,
+            onDestinationSelected: (value) {
+              context.go(switch (value) {
+                1 => '/home/post',
+                2 => '/home/friends',
+                3 => '/home/settings',
+                _ => '/home/explore',
+              });
+            },
+          );
+
           return Scaffold(
             appBar: UnclearAppBar(onSignOut: () => _signOut(context)),
-            body: HomeLayout(maxWidth: index == 0 ? 520 : 420, child: child),
-            bottomNavigationBar: UnclearNavigationBar(
-              selectedIndex: index,
-              onDestinationSelected: (value) {
-                context.go(switch (value) {
-                  1 => '/home/post',
-                  2 => '/home/friends',
-                  3 => '/home/settings',
-                  _ => '/home/explore',
-                });
-              },
-            ),
+            // on horizontal displays we have the navigation as part of the body
+            // on vertical displays we have navigation as part of bottom nav bar
+            body: verticalDisplay
+                ? content
+                : Row(
+                    children: [
+                      navigation,
+                      Expanded(child: content),
+                    ],
+                  ),
+            bottomNavigationBar: verticalDisplay ? navigation : null,
           );
         },
         routes: [
