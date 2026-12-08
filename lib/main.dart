@@ -12,6 +12,7 @@ import 'package:unclear/screens/home/settings_screen.dart';
 import 'package:unclear/widgets/app_bar.dart';
 import 'package:unclear/widgets/navigation_bar.dart';
 import 'package:unclear/screens/home/layout.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
@@ -50,6 +51,17 @@ class _MyAppState extends State<MyApp> {
   late final _AuthStateListenable _authStateListenable = _AuthStateListenable(
     _authService.authStateChanges,
   );
+  final ValueNotifier<Settings> _settings = ValueNotifier(
+    Settings(highContrast: false, largeText: false),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_onHighContrastChanged);
+  }
+
+  void _onHighContrastChanged() => setState(() {});
 
   Future<void> _signOut(BuildContext context) async {
     try {
@@ -92,6 +104,7 @@ class _MyAppState extends State<MyApp> {
           final index = switch (state.matchedLocation) {
             '/home/post' => 1,
             '/home/friends' => 2,
+            '/home/settings' => 3,
             _ => 0,
           };
 
@@ -126,7 +139,7 @@ class _MyAppState extends State<MyApp> {
           ),
           GoRoute(
             path: '/home/settings',
-            builder: (context, state) => SettingsScreen(),
+            builder: (context, state) => SettingsScreen(settings: _settings),
           ),
         ],
       ),
@@ -139,12 +152,15 @@ class _MyAppState extends State<MyApp> {
   void dispose() {
     _router.dispose();
     _authStateListenable.dispose();
+    _settings.removeListener(_onHighContrastChanged);
+    _settings.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     const brightness = Brightness.dark;
+    final fontScaling = _settings.value.largeText ? 1.5 : 1.0;
 
     return MaterialApp.router(
       title: 'Unclear',
@@ -152,6 +168,28 @@ class _MyAppState extends State<MyApp> {
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blue,
           brightness: brightness,
+          contrastLevel: _settings.value.highContrast ? 1.0 : 0.0,
+        ),
+        // Based on: https://docs.flutter.dev/cookbook/design/themes
+        textTheme: TextTheme(
+          displayLarge: GoogleFonts.mirandaSans(
+            fontSize: 72 * fontScaling,
+            fontWeight: FontWeight.bold,
+          ),
+          displaySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+          titleLarge: GoogleFonts.redHatDisplay(
+            fontSize: 30 * fontScaling,
+            fontWeight: FontWeight.bold,
+          ),
+          titleMedium: GoogleFonts.redHatDisplay(fontSize: 16 * fontScaling),
+          titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
+
+          bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+          bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+          labelMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+          labelSmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
         ),
         brightness: brightness,
         inputDecorationTheme: const InputDecorationThemeData(
