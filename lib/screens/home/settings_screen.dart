@@ -1,25 +1,5 @@
 import 'package:flutter/material.dart';
-
-class Settings {
-  final bool darkMode;
-  final bool highContrast;
-  final bool largeText;
-
-  Settings({
-    required this.darkMode,
-    required this.highContrast,
-    required this.largeText,
-  });
-
-  // https://medium.com/@rk0936626/copywith-method-in-dart-flutter-14f7829af2b3
-  Settings copyWith({bool? darkMode, bool? highContrast, bool? largeText}) {
-    return Settings(
-      darkMode: darkMode ?? this.darkMode,
-      highContrast: highContrast ?? this.highContrast,
-      largeText: largeText ?? this.largeText,
-    );
-  }
-}
+import '/services/settings_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.settings});

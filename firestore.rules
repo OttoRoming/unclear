@@ -19,6 +19,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /settings/{uid} {
+      // Signed-in users can read their own settings.
+      allow read: if request.auth != null
+        && requset.auth.uid == uid;
+
+      // Users may only write their own profile, restricted to the known fields.
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['darkMode', 'highContrast', 'largeText'])
+        && request.resource.data.darkMode is bool
+        && request.resource.data.highContrast is bool
+        && request.resource.data.largeText is bool;
+
+      allow delete: if false;
+    }
+
     match /posts/{postId} {
       allow read: if request.auth != null;
 
