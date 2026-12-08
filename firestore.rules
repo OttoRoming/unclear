@@ -22,7 +22,7 @@ service cloud.firestore {
     match /settings/{uid} {
       // Signed-in users can read their own settings.
       allow read: if request.auth != null
-        && requset.auth.uid == uid;
+        && request.auth.uid == uid;
 
       // Users may only write their own profile, restricted to the known fields.
       allow create, update: if request.auth != null

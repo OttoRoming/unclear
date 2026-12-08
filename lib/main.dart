@@ -52,17 +52,59 @@ class _MyAppState extends State<MyApp> {
   late final _AuthStateListenable _authStateListenable = _AuthStateListenable(
     _authService.authStateChanges,
   );
-  final ValueNotifier<Settings> _settings = ValueNotifier(
-    Settings(highContrast: false, largeText: false, darkMode: true),
-  );
+  late final SettingsService _settingsService = SettingsService();
+  final ValueNotifier<Settings> _settings = ValueNotifier(Settings.defaults);
+  StreamSubscription<Settings?>? _settingsSubscription;
+  late final StreamSubscription<User?> _authSubscription;
 
   @override
   void initState() {
     super.initState();
-    _settings.addListener(_onHighContrastChanged);
+    _authSubscription = _authService.authStateChanges.listen(_onUserChanged);
   }
 
-  void _onHighContrastChanged() => setState(() {});
+  Future<void> _onUserChanged(User? user) async {
+    await _settingsSubscription?.cancel();
+    _settingsSubscription = null;
+
+    if (!mounted) {
+      return;
+    }
+
+    if (user == null) {
+      _settings.value = Settings.defaults;
+      return;
+    }
+
+    final stream = _settingsService.streamSettings(user.uid);
+    try {
+      _settingsSubscription = stream.listen(
+        (settings) {
+          if (settings != null && mounted) {
+            _settings.value = settings;
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          debugPrint('Settings stream failed: $error\n$stackTrace');
+        },
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Could not subscribe to settings: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _saveSettings(Settings value) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) {
+      return;
+    }
+
+    try {
+      await _settingsService.saveSettings(uid, value);
+    } on FirebaseException catch (error) {
+      debugPrint('Failed to save settings: $error');
+    }
+  }
 
   Future<void> _signOut(BuildContext context) async {
     try {
@@ -153,7 +195,8 @@ class _MyAppState extends State<MyApp> {
           ),
           GoRoute(
             path: '/home/settings',
-            builder: (context, state) => SettingsScreen(settings: _settings),
+            builder: (context, state) =>
+                SettingsScreen(settings: _settings, onChanged: _saveSettings),
           ),
         ],
       ),
@@ -165,58 +208,68 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _router.dispose();
+    _authSubscription.cancel();
+    _settingsSubscription?.cancel();
     _authStateListenable.dispose();
-    _settings.removeListener(_onHighContrastChanged);
     _settings.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final brightness = _settings.value.darkMode
-        ? Brightness.dark
-        : Brightness.light;
-    final fontScaling = _settings.value.largeText ? 1.5 : 1.0;
+    return ValueListenableBuilder<Settings>(
+      valueListenable: _settings,
+      builder: (context, settings, _) {
+        final brightness = settings.darkMode
+            ? Brightness.dark
+            : Brightness.light;
+        final fontScaling = settings.largeText ? 1.5 : 1.0;
 
-    return MaterialApp.router(
-      title: 'Unclear',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.orange,
-          brightness: brightness,
-          contrastLevel: _settings.value.highContrast ? 1.0 : 0.0,
-        ),
-        // Based on: https://docs.flutter.dev/cookbook/design/themes
-        textTheme: TextTheme(
-          displayLarge: GoogleFonts.mirandaSans(
-            fontSize: 72 * fontScaling,
-            fontWeight: FontWeight.bold,
+        return MaterialApp.router(
+          title: 'Unclear',
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.orange,
+              brightness: brightness,
+              contrastLevel: settings.highContrast ? 1.0 : 0.0,
+            ),
+            // Based on: https://docs.flutter.dev/cookbook/design/themes
+            textTheme: TextTheme(
+              displayLarge: GoogleFonts.mirandaSans(
+                fontSize: 72 * fontScaling,
+                fontWeight: FontWeight.bold,
+              ),
+              displaySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+              titleLarge: GoogleFonts.redHatDisplay(
+                fontSize: 30 * fontScaling,
+                fontWeight: FontWeight.bold,
+              ),
+              titleMedium: GoogleFonts.redHatDisplay(
+                fontSize: 16 * fontScaling,
+              ),
+              titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
+
+              bodyLarge: GoogleFonts.mirandaSans(fontSize: 16 * fontScaling),
+              bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+              bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+              labelMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+              labelSmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+            ),
+            brightness: brightness,
+            inputDecorationTheme: const InputDecorationThemeData(
+              border: OutlineInputBorder(),
+            ),
+            filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
           ),
-          displaySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-
-          titleLarge: GoogleFonts.redHatDisplay(
-            fontSize: 30 * fontScaling,
-            fontWeight: FontWeight.bold,
-          ),
-          titleMedium: GoogleFonts.redHatDisplay(fontSize: 16 * fontScaling),
-          titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
-
-          bodyLarge: GoogleFonts.mirandaSans(fontSize: 16 * fontScaling),
-          bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
-          bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-
-          labelMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
-          labelSmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-        ),
-        brightness: brightness,
-        inputDecorationTheme: const InputDecorationThemeData(
-          border: OutlineInputBorder(),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-        ),
-      ),
-      routerConfig: _router,
+          routerConfig: _router,
+        );
+      },
     );
   }
 }
