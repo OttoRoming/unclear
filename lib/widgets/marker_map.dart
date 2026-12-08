@@ -9,8 +9,6 @@ class MarkerMap extends StatelessWidget {
   @override
   // https://docs.fleaflet.dev/
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return FlutterMap(
       options: MapOptions(initialCenter: position, initialZoom: 14, minZoom: 5),
       children: [
@@ -28,7 +26,7 @@ class MarkerMap extends StatelessWidget {
               height: 48,
               child: Icon(
                 Icons.location_pin,
-                color: theme.colorScheme.onSecondary,
+                color: Colors.deepOrange,
                 size: 48,
               ),
             ),
