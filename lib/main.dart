@@ -166,7 +166,7 @@ class _MyAppState extends State<MyApp> {
       title: 'Unclear',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
+          seedColor: Colors.orange,
           brightness: brightness,
           contrastLevel: _settings.value.highContrast ? 1.0 : 0.0,
         ),
