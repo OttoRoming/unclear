@@ -27,7 +27,6 @@ class SettingsScreen extends StatelessWidget {
             return Column(
               children: [
                 SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
                   secondary: const Icon(Icons.dark_mode),
                   title: const Text('Dark mode'),
                   value: current.darkMode,
@@ -38,7 +37,6 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
                 SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
                   secondary: const Icon(Icons.contrast),
                   title: const Text('High contrast'),
                   value: current.highContrast,
@@ -49,7 +47,6 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
                 SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
                   secondary: const Icon(Icons.text_increase),
                   title: const Text('Large text'),
                   value: current.largeText,
