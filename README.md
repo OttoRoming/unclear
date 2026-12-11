@@ -32,7 +32,7 @@ Mål: 17 poäng
 - 1p deep links
 - 1p enkel inloggning
 - 1p realtidsuppdatering
-totalt: 10
+totalt: 9
 
 ### Entreprenöriella
 - 2p firestore
@@ -41,3 +41,6 @@ totalt: 10
 - 1p accessibility
 - 2p openstreetmap
 totalt: 8
+
+### Summa
+totalt: 17
