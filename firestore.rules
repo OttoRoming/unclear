@@ -41,12 +41,13 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
+        && request.resource.data.author == request.auth.uid
         && request.resource.data.drink is string
         && request.resource.data.drink.size() > 0
         && (
-          request.resource.data.keys().hasOnly(['message', 'drink'])
+          request.resource.data.keys().hasOnly(['message', 'author', 'drink'])
           ||
-          request.resource.data.keys().hasOnly(['message', 'drink', 'lat', 'lon'])
+          request.resource.data.keys().hasOnly(['message', 'author', 'drink', 'lat', 'lon'])
           && request.resource.data.lat is number
           && request.resource.data.lon is number
         );
@@ -70,7 +71,9 @@ service cloud.firestore {
         && resource.data.byUser == request.auth.uid
         && request.resource.data.keys().hasOnly(['byUser', 'post'])
         && request.resource.data.byUser == request.auth.uid
-        && request.resource.data.post == resource.data.post;
+        && request.resource.data.post is string
+        && request.resource.data.post == resource.data.post
+        && likeId == request.auth.uid + '_' + request.resource.data.post;
 
       allow delete: if request.auth != null
         && resource.data.byUser == request.auth.uid;

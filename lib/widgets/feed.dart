@@ -66,6 +66,10 @@ class _FeedState extends State<Feed> {
               data: theme.copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 title: Text(post.message),
+                subtitle: Text(
+                  'by ${post.authorName}',
+                  style: theme.textTheme.bodySmall,
+                ),
                 initiallyExpanded: true,
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 trailing: Row(
@@ -89,7 +93,7 @@ class _FeedState extends State<Feed> {
                       Text(
                         'Drink',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(post.drink),

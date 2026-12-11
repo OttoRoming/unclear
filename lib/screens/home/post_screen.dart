@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:unclear/services/auth_service.dart';
 import 'package:unclear/services/post_service.dart';
 import 'package:unclear/widgets/marker_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -13,6 +14,7 @@ class PostScreen extends StatefulWidget {
 }
 
 class _PostScreenState extends State<PostScreen> {
+  final _authService = AuthService();
   final _postService = PostService();
 
   final _postFormKey = GlobalKey<FormState>();
@@ -99,6 +101,7 @@ class _PostScreenState extends State<PostScreen> {
     }
 
     await _postService.createPost(
+      uid: _authService.currentUser!.uid,
       message: _messageController.text.trim(),
       drink: _drinkController.text.trim(),
       location: _position,
