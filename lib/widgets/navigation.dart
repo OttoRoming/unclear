@@ -13,7 +13,7 @@ class UnclearNavigation extends StatelessWidget {
   static const _destinations = [
     NavigationDestination(icon: Icon(Icons.explore), label: 'Explore'),
     NavigationDestination(icon: Icon(Icons.add_a_photo), label: 'Post'),
-    NavigationDestination(icon: Icon(Icons.person_outline), label: 'Friends'),
+    NavigationDestination(icon: Icon(Icons.person_outline), label: 'Users'),
     NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
   ];
 

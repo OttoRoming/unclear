@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unclear/screens/auth_screen.dart';
 import 'package:unclear/screens/home/explore_screen.dart';
-import 'package:unclear/screens/home/friends_screen.dart';
+import 'package:unclear/screens/home/users_screen.dart';
 import 'package:unclear/screens/home/post_screen.dart';
 import 'package:unclear/screens/home/settings_screen.dart';
 import 'package:unclear/widgets/app_bar.dart';
@@ -146,7 +146,7 @@ class _MyAppState extends State<MyApp> {
         builder: (context, state, child) {
           final index = switch (state.matchedLocation) {
             '/home/post' => 1,
-            '/home/friends' => 2,
+            '/home/users' => 2,
             '/home/settings' => 3,
             _ => 0,
           };
@@ -158,7 +158,7 @@ class _MyAppState extends State<MyApp> {
             onDestinationSelected: (value) {
               context.go(switch (value) {
                 1 => '/home/post',
-                2 => '/home/friends',
+                2 => '/home/users',
                 3 => '/home/settings',
                 _ => '/home/explore',
               });
@@ -190,8 +190,8 @@ class _MyAppState extends State<MyApp> {
             builder: (context, state) => PostScreen(),
           ),
           GoRoute(
-            path: '/home/friends',
-            builder: (context, state) => FriendsScreen(),
+            path: '/home/users',
+            builder: (context, state) => UsersScreen(),
           ),
           GoRoute(
             path: '/home/settings',

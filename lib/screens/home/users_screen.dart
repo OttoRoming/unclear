@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:unclear/services/user_service.dart';
 
-class FriendsScreen extends StatefulWidget {
-  const FriendsScreen({super.key});
+class UsersScreen extends StatefulWidget {
+  const UsersScreen({super.key});
 
   @override
-  State<FriendsScreen> createState() => _FriendsScreenState();
+  State<UsersScreen> createState() => _UsersScreenState();
 }
 
-class _FriendsScreenState extends State<FriendsScreen> {
+class _UsersScreenState extends State<UsersScreen> {
   final _userService = UserService();
   final _searchController = TextEditingController();
   List<UserSearchResult> _userResults = [];
