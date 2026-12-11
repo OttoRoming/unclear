@@ -215,58 +215,56 @@ class _MyAppState extends State<MyApp> {
     super.dispose();
   }
 
+  ThemeData _theme(Settings settings) {
+    final brightness = settings.darkMode ? Brightness.dark : Brightness.light;
+    final fontScaling = settings.largeText ? 1.5 : 1.0;
+
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.orange,
+        brightness: brightness,
+        contrastLevel: settings.highContrast ? 1.0 : 0.0,
+      ),
+      // Based on: https://docs.flutter.dev/cookbook/design/themes
+      textTheme: TextTheme(
+        displayLarge: GoogleFonts.mirandaSans(
+          fontSize: 72 * fontScaling,
+          fontWeight: FontWeight.bold,
+        ),
+        displaySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+        titleLarge: GoogleFonts.redHatDisplay(
+          fontSize: 30 * fontScaling,
+          fontWeight: FontWeight.bold,
+        ),
+        titleMedium: GoogleFonts.redHatDisplay(fontSize: 16 * fontScaling),
+        titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
+
+        bodyLarge: GoogleFonts.mirandaSans(fontSize: 16 * fontScaling),
+        bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+        bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+
+        labelMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
+        labelSmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
+      ),
+      brightness: brightness,
+      inputDecorationTheme: const InputDecorationThemeData(
+        border: OutlineInputBorder(),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Settings>(
       valueListenable: _settings,
       builder: (context, settings, _) {
-        final brightness = settings.darkMode
-            ? Brightness.dark
-            : Brightness.light;
-        final fontScaling = settings.largeText ? 1.5 : 1.0;
-
         return MaterialApp.router(
           title: 'Unclear',
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Colors.orange,
-              brightness: brightness,
-              contrastLevel: settings.highContrast ? 1.0 : 0.0,
-            ),
-            // Based on: https://docs.flutter.dev/cookbook/design/themes
-            textTheme: TextTheme(
-              displayLarge: GoogleFonts.mirandaSans(
-                fontSize: 72 * fontScaling,
-                fontWeight: FontWeight.bold,
-              ),
-              displaySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-
-              titleLarge: GoogleFonts.redHatDisplay(
-                fontSize: 30 * fontScaling,
-                fontWeight: FontWeight.bold,
-              ),
-              titleMedium: GoogleFonts.redHatDisplay(
-                fontSize: 16 * fontScaling,
-              ),
-              titleSmall: GoogleFonts.redHatDisplay(fontSize: 14 * fontScaling),
-
-              bodyLarge: GoogleFonts.mirandaSans(fontSize: 16 * fontScaling),
-              bodyMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
-              bodySmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-
-              labelMedium: GoogleFonts.mirandaSans(fontSize: 14 * fontScaling),
-              labelSmall: GoogleFonts.mirandaSans(fontSize: 12 * fontScaling),
-            ),
-            brightness: brightness,
-            inputDecorationTheme: const InputDecorationThemeData(
-              border: OutlineInputBorder(),
-            ),
-            filledButtonTheme: FilledButtonThemeData(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-            ),
-          ),
+          theme: _theme(settings),
           routerConfig: _router,
         );
       },
