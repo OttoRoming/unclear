@@ -2,12 +2,11 @@
 
 En app för att spåra hur stor andel av Systembolagets sortiment du har provat
 
-## Dev
+## Deploya
 
-### Deploy regler
-
+För att deploya appen behöver man skapa en app på firebase där man aktiverar authentication via mail. Sedan kan man deploya reglerna med
 ```bash
-firebase deploy --only firestore:rules --project unclear-tdp028-8d1e6
+firebase deploy --only firestore:rules
 ```
 
 ## Docs
