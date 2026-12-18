@@ -136,6 +136,7 @@ class _MyAppState extends State<MyApp> {
         ).toString();
       }
 
+      // the user is logged in
       if (onAuthPage) {
         return state.uri.queryParameters['next'] ?? '/home/explore';
       }
