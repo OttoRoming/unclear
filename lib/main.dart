@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unclear/screens/auth_screen.dart';
 import 'package:unclear/screens/home/explore_screen.dart';
+import 'package:unclear/screens/home/post_detail_screen.dart';
 import 'package:unclear/screens/home/users_screen.dart';
 import 'package:unclear/screens/home/post_screen.dart';
 import 'package:unclear/screens/home/settings_screen.dart';
@@ -184,6 +185,13 @@ class _MyAppState extends State<MyApp> {
           GoRoute(
             path: '/home/explore',
             builder: (context, state) => ExploreScreen(),
+            routes: [
+              GoRoute(
+                path: 'post/:postId',
+                builder: (context, state) =>
+                    PostDetailScreen(postId: state.pathParameters['postId']!),
+              ),
+            ],
           ),
           GoRoute(
             path: '/home/post',

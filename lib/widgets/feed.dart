@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '/services/auth_service.dart';
 import '/services/post_service.dart';
-import '/widgets/marker_map.dart';
 
 class Feed extends StatefulWidget {
   const Feed({super.key});
@@ -18,23 +18,6 @@ class _FeedState extends State<Feed> {
   late final Stream<List<Post>> _postsStream = _postService.streamPosts(
     _userId,
   );
-
-  Future<void> _toggleLike(Post post) async {
-    try {
-      await _postService.setLiked(
-        uid: _userId,
-        postId: post.id,
-        liked: !post.likedByMe,
-      );
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Could not update like.')));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,50 +45,19 @@ class _FeedState extends State<Feed> {
           itemBuilder: (context, i) {
             final post = posts[i];
 
-            return Theme(
-              data: theme.copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                title: Text(post.message),
-                subtitle: Text(
-                  'by ${post.authorName}',
-                  style: theme.textTheme.bodySmall,
-                ),
-                initiallyExpanded: true,
-                expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: post.likedByMe ? 'Unlike' : 'Like',
-                      color: post.likedByMe ? theme.colorScheme.error : null,
-                      icon: Icon(
-                        post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                      ),
-                      onPressed: () => _toggleLike(post),
-                    ),
-                    Text('${post.likeCount}'),
-                  ],
-                ),
-                children: [
-                  Row(
-                    spacing: 12,
-                    children: [
-                      Text(
-                        'Drink',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(post.drink),
-                    ],
-                  ),
-                  if (post.location != null)
-                    SizedBox(
-                      height: 240,
-                      child: MarkerMap(position: post.location!),
-                    ),
-                ],
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                post.message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
+              subtitle: Text(
+                'by ${post.authorName}',
+                style: theme.textTheme.bodySmall,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/home/explore/post/${post.id}'),
             );
           },
           separatorBuilder: (_, _) => Divider(),

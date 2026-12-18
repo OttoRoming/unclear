@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -67,6 +69,31 @@ class PostService {
     return liked ? ref.set({'byUser': uid, 'post': postId}) : ref.delete();
   }
 
+  Post _postFromDoc(
+    DocumentSnapshot<Map<String, dynamic>> doc, {
+    String authorName = '',
+    bool likedByMe = false,
+    int likeCount = 0,
+  }) {
+    final data = doc.data() ?? const <String, dynamic>{};
+    final lat = data['lat'];
+    final lon = data['lon'];
+    final author = data['author'];
+
+    return Post(
+      id: doc.id,
+      message: data['message'] ?? '',
+      drink: data['drink'] ?? '',
+      author: author is String ? author : '',
+      authorName: authorName,
+      location: lat is num && lon is num
+          ? LatLng(lat.toDouble(), lon.toDouble())
+          : null,
+      likedByMe: likedByMe,
+      likeCount: likeCount,
+    );
+  }
+
   Stream<List<Post>> streamPosts(String uid) {
     // Combine posts, likes, and usernames into the feed data.
     return Stream.multi((controller) {
@@ -106,22 +133,7 @@ class PostService {
       }, onError: controller.addError);
 
       final postsSub = _posts.snapshots().listen((snapshot) {
-        posts = snapshot.docs.map((doc) {
-          final data = doc.data();
-          final lat = data['lat'];
-          final lon = data['lon'];
-          final author = data['author'];
-
-          return Post(
-            id: doc.id,
-            message: data['message'] ?? '',
-            drink: data['drink'] ?? '',
-            author: author is String ? author : '',
-            location: lat is num && lon is num
-                ? LatLng(lat.toDouble(), lon.toDouble())
-                : null,
-          );
-        }).toList();
+        posts = snapshot.docs.map((doc) => _postFromDoc(doc)).toList();
         emit();
       }, onError: controller.addError);
 
@@ -150,6 +162,82 @@ class PostService {
       controller.onCancel = () async {
         await usersSub.cancel();
         await postsSub.cancel();
+        await likesSub.cancel();
+      };
+    });
+  }
+
+  Stream<Post?> streamPost({required String uid, required String postId}) {
+    return Stream.multi((controller) {
+      DocumentSnapshot<Map<String, dynamic>>? postDoc;
+      String? authorName;
+      int likeCount = 0;
+      bool likedByMe = false;
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? userSub;
+
+      void emit() {
+        final doc = postDoc;
+        if (doc == null) {
+          return;
+        }
+        if (!doc.exists) {
+          controller.add(null);
+          return;
+        }
+
+        controller.add(
+          _postFromDoc(
+            doc,
+            authorName: authorName ?? 'Unknown',
+            likedByMe: likedByMe,
+            likeCount: likeCount,
+          ),
+        );
+      }
+
+      final postSub = _posts.doc(postId).snapshots().listen((doc) {
+        postDoc = doc;
+        userSub?.cancel();
+        userSub = null;
+        authorName = null;
+
+        if (doc.exists) {
+          final author = doc.data()?['author'];
+          if (author is String) {
+            userSub = _users.doc(author).snapshots().listen((user) {
+              final username = user.data()?['username'];
+              authorName = username is String ? username : null;
+              emit();
+            }, onError: controller.addError);
+          }
+        }
+
+        emit();
+      }, onError: controller.addError);
+
+      final likesSub = _likes
+          .where('post', isEqualTo: postId)
+          .snapshots()
+          .listen((snapshot) {
+            var count = 0;
+            var liked = false;
+
+            for (final doc in snapshot.docs) {
+              final data = doc.data();
+              count++;
+              if (data['byUser'] == uid) {
+                liked = true;
+              }
+            }
+
+            likeCount = count;
+            likedByMe = liked;
+            emit();
+          }, onError: controller.addError);
+
+      controller.onCancel = () async {
+        await userSub?.cancel();
+        await postSub.cancel();
         await likesSub.cancel();
       };
     });
