@@ -124,18 +124,20 @@ class _MyAppState extends State<MyApp> {
     refreshListenable: _authStateListenable,
     redirect: (context, state) {
       final loggedIn = _authService.currentUser != null;
-      final onAuthPage = state.matchedLocation == '/auth';
+      final onAuthPage = state.uri.path == '/auth';
 
       if (!loggedIn) {
         if (onAuthPage) {
           return null;
-        } else {
-          return "/auth";
         }
+        return Uri(
+          path: '/auth',
+          queryParameters: {'next': state.uri.toString()},
+        ).toString();
       }
 
       if (onAuthPage) {
-        return '/home/explore';
+        return state.uri.queryParameters['next'] ?? '/home/explore';
       }
 
       return null;

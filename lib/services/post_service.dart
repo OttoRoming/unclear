@@ -46,10 +46,15 @@ class PostService {
     required String drink,
     LatLng? location,
   }) {
+    final trimmedMessage = message.trim();
+    final trimmedDrink = drink.trim();
     final data = <String, dynamic>{
-      'message': message.trim(),
-      'drink': drink.trim(),
+      'message': trimmedMessage,
+      'drink': trimmedDrink,
       'author': uid,
+      // Older posts do not have these fields and are therefore not searchable.
+      'messageLower': trimmedMessage.toLowerCase(),
+      'drinkLower': trimmedDrink.toLowerCase(),
     };
 
     if (location != null) {
@@ -67,6 +72,69 @@ class PostService {
   }) {
     final ref = _likes.doc('${uid}_$postId');
     return liked ? ref.set({'byUser': uid, 'post': postId}) : ref.delete();
+  }
+
+  Future<Map<String, String>> _fetchAuthorNames(Set<String> uids) async {
+    final entries = await Future.wait(
+      uids.map((uid) async {
+        final doc = await _users.doc(uid).get();
+        final username = doc.data()?['username'];
+        return MapEntry(uid, username is String ? username : 'Unknown');
+      }),
+    );
+    return Map.fromEntries(entries);
+  }
+
+  String _prefixUpperBound(String prefix) {
+    final lastCodeUnit = prefix.codeUnitAt(prefix.length - 1);
+    return prefix.substring(0, prefix.length - 1) +
+        String.fromCharCode(lastCodeUnit + 1);
+  }
+
+  Query<Map<String, dynamic>> _prefixQuery(String field, String value) {
+    return _posts
+        .where(field, isGreaterThanOrEqualTo: value)
+        .where(field, isLessThan: _prefixUpperBound(value));
+  }
+
+  Future<List<Post>> searchPosts(String query) async {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return [];
+    }
+
+    final snapshots = await Future.wait([
+      _prefixQuery('messageLower', normalized).get(),
+      _prefixQuery('drinkLower', normalized).get(),
+    ]);
+
+    final docs = <String, DocumentSnapshot<Map<String, dynamic>>>{};
+    for (final snapshot in snapshots) {
+      for (final doc in snapshot.docs) {
+        docs[doc.id] = doc;
+      }
+    }
+
+    if (docs.isEmpty) {
+      return [];
+    }
+
+    final authorUids = {
+      for (final doc in docs.values)
+        if (doc.data()?['author'] case final String author) author,
+    };
+    final authorNames = await _fetchAuthorNames(authorUids);
+
+    return [
+      for (final doc in docs.values)
+        _postFromDoc(
+          doc,
+          authorName: switch (doc.data()?['author']) {
+            final String author => authorNames[author] ?? 'Unknown',
+            _ => 'Unknown',
+          },
+        ),
+    ];
   }
 
   Post _postFromDoc(

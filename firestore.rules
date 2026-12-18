@@ -41,13 +41,17 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
+        && request.resource.data.messageLower is string
+        && request.resource.data.messageLower == request.resource.data.message.lower()
         && request.resource.data.author == request.auth.uid
         && request.resource.data.drink is string
         && request.resource.data.drink.size() > 0
+        && request.resource.data.drinkLower is string
+        && request.resource.data.drinkLower == request.resource.data.drink.lower()
         && (
-          request.resource.data.keys().hasOnly(['message', 'author', 'drink'])
+          request.resource.data.keys().hasOnly(['message', 'messageLower', 'author', 'drink', 'drinkLower'])
           ||
-          request.resource.data.keys().hasOnly(['message', 'author', 'drink', 'lat', 'lon'])
+          request.resource.data.keys().hasOnly(['message', 'messageLower', 'author', 'drink', 'drinkLower', 'lat', 'lon'])
           && request.resource.data.lat is number
           && request.resource.data.lon is number
         );

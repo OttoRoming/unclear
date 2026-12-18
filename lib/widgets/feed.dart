@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '/services/auth_service.dart';
 import '/services/post_service.dart';
+import '/widgets/post_list_tile.dart';
 
 class Feed extends StatefulWidget {
   const Feed({super.key});
@@ -36,29 +36,12 @@ class _FeedState extends State<Feed> {
           return Text("No posts yet.");
         }
 
-        final theme = Theme.of(context);
-
         return ListView.separated(
           // https://stackoverflow.com/questions/57893006/is-it-impossible-to-have-listview-inside-singlechildscrollview
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, i) {
-            final post = posts[i];
-
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                post.message,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                'by ${post.authorName}',
-                style: theme.textTheme.bodySmall,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/home/explore/post/${post.id}'),
-            );
+            return PostListTile(post: posts[i]);
           },
           separatorBuilder: (_, _) => Divider(),
           itemCount: posts.length,
